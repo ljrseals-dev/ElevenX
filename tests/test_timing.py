@@ -90,3 +90,17 @@ def test_output_serializes_for_downstream_renderer():
     assert item["syllable"] == "flow"
     assert item["stress"] == "U*"
     assert item["start_time_seconds"] > item["base_time_seconds"]
+
+
+def test_invalid_stress_type_is_rejected_cleanly():
+    with pytest.raises(ValueError, match="stress"):
+        plan_syllable_timing(
+            [SyllableEvent(1, 1.0, "bad", [])], bpm=92
+        )
+
+
+def test_invalid_cadence_object_is_rejected_cleanly():
+    with pytest.raises(ValueError, match="cadence"):
+        plan_syllable_timing(
+            [SyllableEvent(1, 1.0, "test")], bpm=92, cadence=object()
+        )
