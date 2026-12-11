@@ -48,7 +48,7 @@ def _validate_event(event: SyllableEvent, index: int) -> None:
         raise ValueError(f"events[{index}].beat must be in [1.0, 5.0)")
     if not isinstance(event.syllable, str) or not event.syllable.strip():
         raise ValueError(f"events[{index}].syllable must be a non-empty string")
-    if event.stress not in {"S", "U", "U*"}:
+    if not isinstance(event.stress, str) or event.stress not in {"S", "U", "U*"}:
         raise ValueError(f"events[{index}].stress must be S, U, or U*")
 
 
@@ -69,6 +69,8 @@ def plan_syllable_timing(
     if not math.isfinite(float(bpm)) or not 20.0 <= float(bpm) <= 240.0:
         raise ValueError("bpm must be finite and between 20 and 240")
 
+    if cadence is not None and not isinstance(cadence, CadenceVector):
+        raise ValueError("cadence must be a CadenceVector")
     selected = cadence or CadenceVector()
     source = list(events)
     if not source:
