@@ -34,3 +34,19 @@ Use dry vocals and manually/automatically reviewed alignments. Evaluate
 waveform continuity, intelligibility, pitch stability, and listener preference
 before using it in a production chain. It does not synthesize new expressive
 articulation or guarantee that cadence will sound natural.
+
+## HTTP API
+
+The optional endpoint `POST /v1/render-timed` accepts multipart fields:
+
+- `audio_file`: dry mono WAV, up to 25 MiB.
+- `syllables_json`: JSON array of objects with `bar`, `beat`, `syllable`,
+  and optional `stress`.
+- `alignments_json`: JSON array with matching `syllable`,
+  `start_sample`, and `end_sample` fields.
+- `bpm`: tempo used by the BiggieFlow timing planner.
+- `cadence_vector`: optional serialized six-field BiggieFlow vector.
+
+A successful response is a PCM16 WAV with headers identifying the timing
+render status and syllable count. The existing `POST /v1/synthesize` route
+remains unchanged; this route is a separate, explicit post-synthesis step.
