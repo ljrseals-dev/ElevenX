@@ -16,6 +16,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 
 from .emotions import Emotion
 from .engine import ElevenXEngine
+from .voice_profiles import list_character_voice_profiles
 
 app = FastAPI(title="ElevenX", version="0.1.3")
 _engine: ElevenXEngine | None = None
@@ -123,6 +124,15 @@ def web_app() -> FileResponse:
     if not _WEB_APP.is_file():
         raise HTTPException(status_code=500, detail="ElevenX web interface is missing")
     return FileResponse(_WEB_APP, media_type="text/html; charset=utf-8")
+
+
+@app.get("/v1/voice-profiles")
+def voice_profiles() -> dict[str, Any]:
+    """Return descriptive character profiles; these are not acoustic controls."""
+    return {
+        "profiles": list_character_voice_profiles(),
+        "acoustic_status": "metadata_only",
+    }
 
 
 @app.get("/health")
