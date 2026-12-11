@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ipaddress
+import json
 import os
 import tempfile
 import threading
@@ -16,6 +17,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 
 from .emotions import Emotion
 from .engine import ElevenXEngine
+from .performance import CadenceVector, PerformanceDirective, PerformanceStyle
 from .voice_profiles import list_character_voice_profiles
 
 app = FastAPI(title="ElevenX", version="0.1.3")
@@ -144,7 +146,11 @@ def health() -> dict[str, str]:
 async def synthesize(
     text: str = Form(..., max_length=5000),
     language: str = Form("en", min_length=2, max_length=12),
-    emotion: str = Form("neutral"),
+    emotion: str | None = Form(None),
+    performance_style: str | None = Form(None, max_length=32),
+    profile_id: str | None = Form(None, max_length=128),
+    cadence_vector: str | None = Form(None, max_length=1024),
+    bpm: float | None = Form(None),
     consent: bool = Form(...),
     reference_audio: UploadFile = File(...),
 ) -> Response:
@@ -155,11 +161,25 @@ async def synthesize(
         await reference_audio.close()
         raise HTTPException(status_code=422, detail="Text must not be empty")
     try:
-        selected_emotion = Emotion(emotion)
-    except ValueError as exc:
+        selected_style = PerformanceStyle(performance_style) if performance_style else None
+        selected_cadence = (
+            CadenceVector.from_mapping(json.loads(cadence_vector))
+            if cadence_vector is not None else None
+        )
+        directive = PerformanceDirective(
+            style=selected_style,
+            profile_id=profile_id,
+            cadence=selected_cadence,
+            bpm=bpm,
+        )
+        selected_emotion = Emotion(emotion or directive.suggested_emotion or Emotion.NEUTRAL)
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
         await reference_audio.close()
         choices = ", ".join(item.value for item in Emotion)
-        raise HTTPException(status_code=422, detail=f"Unsupported emotion. Choose one of: {choices}") from exc
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid performance metadata or emotion ({choices}): {exc}",
+        ) from exc
 
     suffix = Path(reference_audio.filename or "reference.wav").suffix.lower()
     if suffix not in {".wav", ".flac", ".ogg", ".aiff", ".aif"}:
@@ -210,6 +230,7 @@ async def synthesize(
             media_type="audio/wav",
             filename="elevenx.wav",
             background=BackgroundTask(cleanup),
+            headers=directive.response_headers(),
         )
     except HTTPException:
         if reference_path is not None:
