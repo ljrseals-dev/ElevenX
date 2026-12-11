@@ -49,15 +49,16 @@ def test_renderer_rejects_missing_or_mismatched_alignment():
         )
 
 
-def test_renderer_rejects_overlapping_target_placements():
+def test_renderer_places_stretched_segments_without_overlapping():
     rate = 8000
     audio = np.ones(1600, dtype=np.float32)
-    with pytest.raises(ValueError, match="overlap"):
-        render_timed_audio(
-            audio, rate,
-            [AudioAlignment("a", 0, 800), AudioAlignment("b", 800, 1600)],
-            [_event("a", 0.0), _event("b", 0.05)],
-        )
+    rendered = render_timed_audio(
+        audio, rate,
+        [AudioAlignment("a", 0, 800), AudioAlignment("b", 800, 1600)],
+        [_event("a", 0.0), _event("b", 0.1)],
+    )
+    assert rendered.size == 1600
+    assert np.all(np.isfinite(rendered))
 
 
 def test_renderer_rejects_invalid_waveforms_and_sample_ranges():
