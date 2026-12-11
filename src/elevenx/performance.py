@@ -100,7 +100,7 @@ class PerformanceDirective:
         if self.profile_id is not None:
             headers["X-ElevenX-Profile-ID"] = self.profile_id
         if self.bpm is not None:
-            headers["X-ElevenX-Tempo-BPM"] = str(int(self.bpm)) if self.bpm.is_integer() else str(self.bpm)
+            headers["X-ElevenX-Tempo-BPM"] = str(int(self.bpm)) if float(self.bpm).is_integer() else str(self.bpm)
         if self.cadence is not None:
             headers["X-ElevenX-Cadence-Vector"] = json.dumps(
                 self.cadence.to_dict(), separators=(",", ":"), sort_keys=True
