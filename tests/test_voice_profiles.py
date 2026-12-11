@@ -31,3 +31,14 @@ def test_profile_is_explicitly_metadata_only():
 def test_unknown_profile_is_rejected():
     with pytest.raises(ValueError, match="Unknown character voice profile"):
         get_character_voice_profile("not-a-profile")
+
+
+def test_api_exposes_profiles_as_metadata_only():
+    from fastapi.testclient import TestClient
+    from elevenx.api import app
+
+    response = TestClient(app).get("/v1/voice-profiles")
+    assert response.status_code == 200
+    payload = response.json()
+    assert len(payload["profiles"]) == 27
+    assert payload["acoustic_status"] == "metadata_only"
