@@ -1,0 +1,1 @@
+# One exact remote branch name per line. Denylisted branches are never merged.
