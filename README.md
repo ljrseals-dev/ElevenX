@@ -8,7 +8,7 @@ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
 
 ![ElevenX product poster](docs/elevenx-poster.svg)
 
-**Local-first voice synthesis, analysis, and controlled post-processing.**
+**Local-first voice synthesis prototype** for analysis and controlled post-processing.
 
 > I don't compete. I replace.
 
@@ -182,7 +182,7 @@ The supplied `config.yaml` sets:
 
 The API's local-only policy checks the server bind, remote client address, and Host header. A wildcard bind or a non-loopback request is rejected while remote access is disabled. Missing or malformed security configuration fails closed.
 
-The remote-access switch is not authentication. Do not expose the API to a network or the public internet merely by setting `allow_remote_api: true`. A deliberate remote deployment would still require, at minimum, authenticated identity, TLS, request quotas, abuse controls, secure model/cache handling, and auditable consent procedures.
+The API has **no authentication**; do not expose it publicly. The remote-access switch is not authentication. Do not expose the API to a network or the public internet merely by setting `allow_remote_api: true`. A deliberate remote deployment would still require, at minimum, authenticated identity, TLS, request quotas, abuse controls, secure model/cache handling, and auditable consent procedures.
 
 ### Voice permission
 
