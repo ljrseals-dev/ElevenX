@@ -90,6 +90,10 @@ done < <(git for-each-ref --format='%(refname)' "refs/remotes/$REMOTE" | sort)
 
 if [[ "$DRY_RUN" == "1" ]]; then echo "DRY RUN complete; no merges or pushes performed."; exit 0; fi
 bash scripts/elevenx_verify.sh
+CURRENT_BASE_SHA="$(git rev-parse --verify "${BASE_REF}^{commit}")"
+[[ "$CURRENT_BASE_SHA" == "$BASE_SHA" ]] || {
+  echo "ERROR: origin/main moved during integration; do not push this branch." >&2; exit 2;
+}
 git add integration
 if ! git diff --cached --quiet; then
   git -c user.name="ElevenX Integration Bot" -c user.email="automation@users.noreply.github.com" commit -m "chore(integration): record branch merge ledger and verification evidence"
