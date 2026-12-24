@@ -31,9 +31,14 @@ if git show-ref --verify --quiet "refs/heads/$TARGET"; then
 elif git show-ref --verify --quiet "refs/remotes/$REMOTE/$TARGET"; then
   git switch --track -c "$TARGET" "$REMOTE/$TARGET"
 else
+  if [[ "$DRY_RUN" == "1" ]]; then
+    python3 scripts/elevenx_branch_inventory.py --base "$BASE_SHA" --output /tmp/elevenx-branch-inventory.json
+    echo "DRY RUN: target branch does not exist; no branch or commit created."
+    exit 0
+  fi
   git switch -c "$TARGET" "$BASE_SHA"
   mkdir -p integration/logs integration/reports
-  printf '%s\n' "$BASE_SHA" > integration/baseline.sha
+  printf '%s\\n' "$BASE_SHA" > integration/baseline.sha
   git add integration/baseline.sha
   git -c user.name="ElevenX Integration Bot" -c user.email="automation@users.noreply.github.com" commit -m "chore(integration): record ElevenX baseline"
 fi
@@ -45,10 +50,16 @@ RECORDED_BASE="$(cat integration/baseline.sha)"
   echo "Create a controlled rebuild; do not reset or rebase automatically." >&2; exit 2;
 }
 
-python3 scripts/elevenx_branch_inventory.py --base "$BASE_SHA"
+if [[ "$DRY_RUN" == "1" ]]; then
+  python3 scripts/elevenx_branch_inventory.py --base "$BASE_SHA" --output /tmp/elevenx-branch-inventory.json
+else
+  python3 scripts/elevenx_branch_inventory.py --base "$BASE_SHA"
+fi
 LEDGER="integration/logs/merge-ledger.tsv"
-mkdir -p "$(dirname "$LEDGER")"
-touch "$LEDGER"
+if [[ "$DRY_RUN" != "1" ]]; then
+  mkdir -p "$(dirname "$LEDGER")"
+  touch "$LEDGER"
+fi
 
 contains_line() { grep -Fqx -- "$1" "$2" 2>/dev/null; }
 is_skipped() {
