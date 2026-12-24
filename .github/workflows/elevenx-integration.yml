@@ -1,0 +1,60 @@
+name: ElevenX integration evidence gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: ["elevenx/integration-01"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration-evidence:
+    if: github.event_name != 'pull_request' || github.head_ref == 'elevenx/integration-01'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout complete history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Validate repository and manifest
+        run: |
+          git diff --check
+          python -m json.tool integration/integration_manifest.json >/dev/null
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          m = json.loads(Path("integration/integration_manifest.json").read_text())
+          assert m["project"] == "ElevenX"
+          assert m["integration_branch"] == "elevenx/integration-01"
+          assert re.fullmatch(r"[0-9a-f]{40}", m["baseline_sha"])
+          assert m["merge_status"] in {"pending", "completed", "blocked"}
+          assert m["push_status"] in {"not_pushed", "pushed"}
+          if m["integration_sha"] is not None:
+              assert re.fullmatch(r"[0-9a-f]{40}", m["integration_sha"])
+          print("Manifest schema and SHA fields are valid.")
+          PY
+
+      - name: Validate recorded baseline ancestry
+        run: |
+          BASELINE="$(cat integration/baseline.sha)"
+          test "$BASELINE" = "$(python -c 'import json; print(json.load(open("integration/integration_manifest.json"))["baseline_sha"])')"
+          git cat-file -e "$BASELINE^{commit}"
+          git merge-base --is-ancestor "$BASELINE" HEAD
+
+      - name: Inventory all remote branches
+        run: |
+          git remote add upstream https://github.com/ljrseals-dev/ElevenX.git || true
+          git fetch upstream --prune
+          python scripts/elevenx_branch_inventory.py --remote upstream --base upstream/main
+
+      - name: Compile Python sources and scripts
+        run: python -m compileall -q src scripts
