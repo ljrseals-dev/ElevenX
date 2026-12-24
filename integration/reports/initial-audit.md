@@ -64,3 +64,17 @@ The GitHub branches listing reports `protected=false` for `main`. The repository
 6. Capture exact local test and build output.
 7. Verify CI on this integration branch and open PR.
 8. Require human approval and configured branch protection before merging to main.
+
+
+## Confirmed PR #1 duplicate-package finding (2026-12-23)
+
+The suspected source is confirmed by GitHub source inspection:
+
+- PR #1, “Finish ElevenX Python API integration and add model-free tests”, is **closed and unmerged**.
+- Its head branch `codex/elevenx-finish-build` still exists remotely at `28d8d17aaa54845f0a6493c3ac9f93943f698cbc`.
+- The branch is 9 commits ahead and 97 commits behind current `main` (compare status: diverged).
+- The branch adds `elevenx/__init__.py`, `elevenx/engine.py`, and `elevenx/server.py` at repository root.
+- Current `main` instead has the canonical package under `src/elevenx/`; `pyproject.toml` sets `package-dir = {"" = "src"}` and package discovery `where = ["src"]`.
+- Therefore PR #1 is not a safe whole-branch merge. It is now explicitly classified `rejected_duplicate_package_layout` in the integration manifest.
+
+The original PR comment also records that PR #1 was intentionally not merged for this exact package-layout conflict, and that the WebSocket handler buffers generated chunks before sending them. Do not merge `codex/elevenx-finish-build` wholesale. If its server/audio functionality remains useful, port selected behavior into `src/elevenx/` with focused tests and preserve the current local-only API/security boundaries.
