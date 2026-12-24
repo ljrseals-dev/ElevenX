@@ -218,10 +218,14 @@ class ElevenXEngine:
             )
             for chunk in chunks:
                 if hasattr(chunk, "detach"):
-                    audio = chunk.detach().float().squeeze().cpu().numpy()
+                    audio = chunk.detach().float().cpu().numpy()
                 else:
-                    audio = np.asarray(chunk, dtype=np.float32).squeeze()
-                audio = np.asarray(audio, dtype=np.float32)
+                    audio = np.asarray(chunk, dtype=np.float32)
+                audio = np.asarray(audio, dtype=np.float32).squeeze()
+                # A one-sample chunk becomes a scalar after squeeze(); preserve it
+                # as a valid mono chunk so validation handles its sample value.
+                if audio.ndim == 0:
+                    audio = audio.reshape(1)
                 if audio.ndim != 1:
                     raise RuntimeError("XTTS stream yielded an unexpected audio shape")
                 if audio.size == 0:
