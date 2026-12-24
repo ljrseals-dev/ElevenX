@@ -5,15 +5,302 @@
   "baseline_sha": "13b938e6acac76122529adc71b8541da7f506ae2",
   "integration_branch": "elevenx/integration-01",
   "integration_sha": null,
-  "source_branches": [],
+  "source_branches": [
+    {
+      "branch": "chore/dependabot-maintenance",
+      "sha": "83d54c1efb624d84de5e9ed482d312b9631ff841",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 49,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "codex/elevenx-finish-build",
+      "sha": "28d8d17aaa54845f0a6493c3ac9f93943f698cbc",
+      "classification": "review_required",
+      "ahead_of_main": 9,
+      "behind_main": 68,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "compat/python-3.8-contract",
+      "sha": "5a08152eb63547b4522d9467cce6df59d8699ebc",
+      "classification": "review_required",
+      "ahead_of_main": 28,
+      "behind_main": 17,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "compiler",
+      "sha": "0e6a33728db63aa83e254daac11250a90a7055d5",
+      "classification": "review_required",
+      "ahead_of_main": 1,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "dependabot/github_actions/actions/checkout-7",
+      "sha": "27adee7afc2fbf657b4d468b9aa15e95485ca1d0",
+      "classification": "review_required",
+      "ahead_of_main": 1,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "dependabot/github_actions/actions/setup-python-7",
+      "sha": "587375cdec7aaa21f1161f7c39de8362c9d65e51",
+      "classification": "review_required",
+      "ahead_of_main": 1,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "dependabot/github_actions/actions/upload-artifact-7",
+      "sha": "f6a2dceaa0f69d2a731060a293abdbcf5a5223f0",
+      "classification": "review_required",
+      "ahead_of_main": 1,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "docs/engineering-readme",
+      "sha": "b817f174f771b5234a3db3cc317e531537e2a231",
+      "classification": "review_required",
+      "ahead_of_main": 1,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/aoc-magic-studio-adapter",
+      "sha": "d150f3a935eab4318f3dc8b25f51167e81cb2d1f",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 39,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/biggieflow-syllable-timing",
+      "sha": "e2096852798b5b96ab03a5dae26edfd9ac2fcd4a",
+      "classification": "review_required",
+      "ahead_of_main": 20,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/elevenx-archive-integration",
+      "sha": "3829ad0e5c2c85c28909f8f46f1b64509a66a152",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 16,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/elevenx-core-tts",
+      "sha": "6819ffea05af54249ce242e09dceb1942a535637",
+      "classification": "review_required",
+      "ahead_of_main": 24,
+      "behind_main": 53,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/elevenx-studio-integration",
+      "sha": "0a5c75f7fd21d0a555d3880307c33222611dc91d",
+      "classification": "review_required",
+      "ahead_of_main": 5,
+      "behind_main": 51,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/harmoniacodec-gated-adapter",
+      "sha": "df06d88d82ba6c8e1535b7f0e541124837c03279",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 40,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/memphis-black-character-voices",
+      "sha": "d201bd1b0c7295a4f91002a17fc2dae2357a8a36",
+      "classification": "review_required",
+      "ahead_of_main": 6,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/memphis-performance-controls",
+      "sha": "73f56d0a9368f1fce422b4380b5ae337946700c6",
+      "classification": "review_required",
+      "ahead_of_main": 29,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/timing-aware-vocal-renderer",
+      "sha": "5fc633637ff773dfe8a31dd6dfc8e84f00cd3adc",
+      "classification": "review_required",
+      "ahead_of_main": 28,
+      "behind_main": 0,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "feat/vintage-evidence-harness",
+      "sha": "113c38b3c3e44103798e837b84e2930dc402a086",
+      "classification": "review_required",
+      "ahead_of_main": 18,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "fix/audio-queue-reliability",
+      "sha": "f8692ec27defd8b7a7baa387ee413328e22cc57d",
+      "classification": "review_required",
+      "ahead_of_main": 10,
+      "behind_main": 52,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "fix/optional-speaker-and-xtts-smoke-test",
+      "sha": "756463a565f2b83570de79d2301dbbd1ecaee459",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 41,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "integration/local-vocal-analysis-compressor",
+      "sha": "05930ca30205caa9fd5eae9af8a0c1f847bf695b",
+      "classification": "review_required",
+      "ahead_of_main": 10,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "integration/upgraded-waffle-dropin-tts",
+      "sha": "1fc6946adc121acb04ed4ff9320c184d5d13f1aa",
+      "classification": "review_required",
+      "ahead_of_main": 20,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "milestone/api-privacy-regression-tests",
+      "sha": "852dfbc3f297fc19470e6d7de367a97823557048",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 11,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "milestone/api-version-contract",
+      "sha": "6683a89a1a4f73d56454b7058ea125f296e97817",
+      "classification": "review_required",
+      "ahead_of_main": 2,
+      "behind_main": 11,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "milestone/harmoniacodec-engine-gate",
+      "sha": "a3059a2a5b72f3528d83e1badc75a0b979bccad2",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 13,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "milestone/xtts-engine-contract-tests",
+      "sha": "c37626cbcef16c3d8eb19a36380eb04776a34822",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 12,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "milestone/4-local-only-api-security",
+      "sha": "61680e1559df4af70de4a191488140ace781ee43",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 7,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "test/elevenx-archive-integration",
+      "sha": "8f79d73c67756b07530b3d84644400e114e8fe51",
+      "classification": "stale_ancestor",
+      "ahead_of_main": 0,
+      "behind_main": 38,
+      "decision": "held_for_review"
+    },
+    {
+      "branch": "verification/f0-compressor-contract",
+      "sha": "cae994889a232b486e5df227979a6cbafac5f5ae",
+      "classification": "review_required",
+      "ahead_of_main": 4,
+      "behind_main": 12,
+      "decision": "held_for_review"
+    }
+  ],
   "merged_branches": [],
-  "skipped_branches": [],
-  "rejected_branches": [],
+  "skipped_branches": [
+    {
+      "branch": "chore/dependabot-maintenance",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "feat/aoc-magic-studio-adapter",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "feat/elevenx-archive-integration",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "feat/harmoniacodec-gated-adapter",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "fix/optional-speaker-and-xtts-smoke-test",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "milestone/api-privacy-regression-tests",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "milestone/harmoniacodec-engine-gate",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "milestone/xtts-engine-contract-tests",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "milestone/4-local-only-api-security",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    },
+    {
+      "branch": "test/elevenx-archive-integration",
+      "reason": "Branch tip is an ancestor of main; no unique commits to merge."
+    }
+  ],
+  "rejected_branches": [
+    {
+      "branch": "compiler",
+      "reason": "Contains binary ZIP release artifacts; inspect provenance and contents before any promotion."
+    },
+    {
+      "branch": "compat/python-3.8-contract",
+      "reason": "Conflicts with current declared Python support >=3.10,<3.12; requires a separate compatibility decision."
+    },
+    {
+      "branch": "codex/elevenx-finish-build",
+      "reason": "Divergent historical implementation and alternate package layout; requires architecture reconciliation."
+    }
+  ],
   "conflicted_branches": [],
   "test_results": [],
   "security_results": [],
   "ci_results": [],
-  "merge_status": "pending",
+  "merge_status": "pending_review",
   "push_status": "not_pushed",
-  "note": "integration_sha remains null until a verified integration run records the resulting branch HEAD; do not invent a self-referential commit SHA."
+  "note": "No feature branches were merged during bootstrap. All non-main remote branch heads were inventoried and pinned. integration_sha remains null until a verified merge run records the resulting HEAD."
 }
