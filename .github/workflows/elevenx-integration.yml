@@ -36,7 +36,7 @@ jobs:
           assert m["project"] == "ElevenX"
           assert m["integration_branch"] == "elevenx/integration-01"
           assert re.fullmatch(r"[0-9a-f]{40}", m["baseline_sha"])
-          assert m["merge_status"] in {"pending", "completed", "blocked"}
+          assert m["merge_status"] in {"pending", "pending_review", "completed", "blocked"}
           assert m["push_status"] in {"not_pushed", "pushed"}
           if m["integration_sha"] is not None:
               assert re.fullmatch(r"[0-9a-f]{40}", m["integration_sha"])
