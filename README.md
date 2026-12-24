@@ -21,6 +21,7 @@ The slogan is branding, not a measured performance claim. This repository is a s
 - Configurable presets named neutral, confident, empathetic, authoritative, and aggressive.
 - Local WAV output and an optional HTTP endpoint.
 - A 27-entry Memphis Black character-profile catalog exposed at `GET /v1/voice-profiles`; profiles are descriptive metadata only and are not represented as trained dialect controls.
+- Optional reflective, forceful, and inspirational performance selections plus BPM and the six-field BiggieFlow cadence vector in the Voice Studio; cadence is validated and preserved as `metadata_only` until a renderer can apply timing and stress controls.
 - Synthesis requests are serialized: concurrent requests receive HTTP 503 with a `Retry-After` hint instead of piling up in an unbounded model-call queue.
 - Blocking model inference runs in a worker thread so health checks and other API requests do not stall the event loop during synthesis.
 - Output sample rate is taken from the loaded model when the model exposes it, rather than blindly assuming the configured rate.

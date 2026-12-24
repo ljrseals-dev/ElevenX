@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import ipaddress
+import io
+import json
 import os
 import tempfile
 import threading
@@ -16,7 +18,10 @@ from starlette.responses import FileResponse, JSONResponse, Response
 
 from .emotions import Emotion
 from .engine import ElevenXEngine
+from .performance import CadenceVector, PerformanceDirective, PerformanceStyle
 from .voice_profiles import list_character_voice_profiles
+from .renderer import AudioAlignment, render_timed_audio
+from .timing import SyllableEvent, plan_syllable_timing
 
 app = FastAPI(title="ElevenX", version="0.1.3")
 _engine: ElevenXEngine | None = None
@@ -144,7 +149,11 @@ def health() -> dict[str, str]:
 async def synthesize(
     text: str = Form(..., max_length=5000),
     language: str = Form("en", min_length=2, max_length=12),
-    emotion: str = Form("neutral"),
+    emotion: str | None = Form(None),
+    performance_style: str | None = Form(None, max_length=32),
+    profile_id: str | None = Form(None, max_length=128),
+    cadence_vector: str | None = Form(None, max_length=1024),
+    bpm: float | None = Form(None),
     consent: bool = Form(...),
     reference_audio: UploadFile = File(...),
 ) -> Response:
@@ -155,11 +164,25 @@ async def synthesize(
         await reference_audio.close()
         raise HTTPException(status_code=422, detail="Text must not be empty")
     try:
-        selected_emotion = Emotion(emotion)
-    except ValueError as exc:
+        selected_style = PerformanceStyle(performance_style) if performance_style else None
+        selected_cadence = (
+            CadenceVector.from_mapping(json.loads(cadence_vector))
+            if cadence_vector is not None else None
+        )
+        directive = PerformanceDirective(
+            style=selected_style,
+            profile_id=profile_id,
+            cadence=selected_cadence,
+            bpm=bpm,
+        )
+        selected_emotion = Emotion(emotion or directive.suggested_emotion or Emotion.NEUTRAL)
+    except (ValueError, TypeError, json.JSONDecodeError) as exc:
         await reference_audio.close()
         choices = ", ".join(item.value for item in Emotion)
-        raise HTTPException(status_code=422, detail=f"Unsupported emotion. Choose one of: {choices}") from exc
+        raise HTTPException(
+            status_code=422,
+            detail=f"Invalid performance metadata or emotion ({choices}): {exc}",
+        ) from exc
 
     suffix = Path(reference_audio.filename or "reference.wav").suffix.lower()
     if suffix not in {".wav", ".flac", ".ogg", ".aiff", ".aif"}:
@@ -210,6 +233,7 @@ async def synthesize(
             media_type="audio/wav",
             filename="elevenx.wav",
             background=BackgroundTask(cleanup),
+            headers=directive.response_headers(),
         )
     except HTTPException:
         if reference_path is not None:
@@ -233,6 +257,83 @@ async def synthesize(
         if slot_acquired:
             _synthesis_slot.release()
         await reference_audio.close()
+
+
+@app.post("/v1/render-timed")
+async def render_timed(
+    audio_file: UploadFile = File(...),
+    syllables_json: str = Form(..., max_length=65536),
+    alignments_json: str = Form(..., max_length=65536),
+    bpm: float = Form(...),
+    cadence_vector: str | None = Form(None, max_length=1024),
+) -> Response:
+    """Apply a reviewed BiggieFlow timing plan to an already synthesized dry WAV."""
+    if Path(audio_file.filename or "").suffix.lower() != ".wav":
+        await audio_file.close()
+        raise HTTPException(status_code=415, detail="Input must be a WAV file")
+    try:
+        syllable_data = json.loads(syllables_json)
+        alignment_data = json.loads(alignments_json)
+        if not isinstance(syllable_data, list) or not isinstance(alignment_data, list):
+            raise ValueError("syllables_json and alignments_json must be JSON arrays")
+        events = [
+            SyllableEvent(
+                bar=item["bar"],
+                beat=item["beat"],
+                syllable=item["syllable"],
+                stress=item.get("stress", "U"),
+            )
+            for item in syllable_data
+        ]
+        alignments = [
+            AudioAlignment(
+                syllable=item["syllable"],
+                start_sample=item["start_sample"],
+                end_sample=item["end_sample"],
+            )
+            for item in alignment_data
+        ]
+        cadence = (
+            CadenceVector.from_mapping(json.loads(cadence_vector))
+            if cadence_vector is not None else None
+        )
+        plan = plan_syllable_timing(events, bpm=bpm, cadence=cadence)
+        raw_audio = await audio_file.read(25 * 1024 * 1024 + 1)
+        if len(raw_audio) > 25 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Input WAV exceeds 25 MiB")
+        if not raw_audio:
+            raise HTTPException(status_code=400, detail="Input WAV is empty")
+
+        import soundfile as sf
+
+        waveform, sample_rate = sf.read(io.BytesIO(raw_audio), dtype="float32", always_2d=False)
+        rendered = render_timed_audio(waveform, int(sample_rate), alignments, plan)
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as handle:
+            output_path = Path(handle.name)
+        sf.write(output_path, rendered, int(sample_rate), subtype="PCM_16")
+
+        def cleanup_rendered() -> None:
+            output_path.unlink(missing_ok=True)
+
+        return FileResponse(
+            path=output_path,
+            media_type="audio/wav",
+            filename="elevenx-timed.wav",
+            background=BackgroundTask(cleanup_rendered),
+            headers={
+                "X-ElevenX-Timing-Status": "rendered_from_explicit_alignment",
+                "X-ElevenX-Timing-Syllables": str(len(plan)),
+                "X-ElevenX-Timing-BPM": str(int(bpm) if float(bpm).is_integer() else bpm),
+            },
+        )
+    except HTTPException:
+        raise
+    except (ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid timing render input: {exc}") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        await audio_file.close()
 
 
 if __name__ == "__main__":
