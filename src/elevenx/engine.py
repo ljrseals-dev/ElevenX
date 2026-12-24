@@ -155,6 +155,81 @@ class ElevenXEngine:
             audio, self.sample_rate, chosen.value, len(audio) / self.sample_rate, analysis
         )
 
+    def synthesize_stream(
+        self,
+        text: str,
+        reference_audio: str | Path,
+        language: str | None = None,
+        emotion: Emotion | str | None = None,
+    ):
+        """Yield XTTS-v2 waveform chunks when the installed model exposes inference_stream.
+
+        This is an experimental model-adapter API, not a real-time latency guarantee.
+        It deliberately does not buffer the complete result or add a network transport.
+        """
+        text = text.strip()
+        max_chars = int(self.config.get("security", {}).get("max_text_characters", 5000))
+        if not text:
+            raise ValueError("text must not be empty")
+        if len(text) > max_chars:
+            raise ValueError(f"text exceeds configured limit of {max_chars} characters")
+
+        audio_cfg = self.config.get("audio", {})
+        SpeakerEncoder.read_reference(
+            reference_audio,
+            target_rate=16000,
+            min_seconds=float(audio_cfg.get("reference_min_seconds", 3.0)),
+            max_seconds=float(audio_cfg.get("reference_max_seconds", 30.0)),
+        )
+        synth_cfg = self.config.get("synthesis", {})
+        chosen = Emotion(emotion or synth_cfg.get("default_emotion", "neutral"))
+        raw = synth_cfg.get("emotion_presets", {}).get(chosen.value)
+        if raw is None:
+            raise ValueError(f"No preset configured for emotion: {chosen.value}")
+        preset = EmotionPreset.from_mapping(raw)
+        language = language or str(self.config.get("models", {}).get("language", "en"))
+
+        model = self._load_tts()
+        synthesizer = getattr(model, "synthesizer", None)
+        tts_model = getattr(synthesizer, "tts_model", None)
+        stream_method = getattr(tts_model, "inference_stream", None)
+        conditioning_method = getattr(tts_model, "get_conditioning_latents", None)
+        if not callable(stream_method) or not callable(conditioning_method):
+            raise RuntimeError(
+                "The installed XTTS model does not expose the required streaming interface"
+            )
+
+        import torch
+        with torch.inference_mode():
+            gpt_cond_latent, speaker_embedding = conditioning_method(
+                audio_path=[str(reference_audio)]
+            )
+            chunks = stream_method(
+                text=text,
+                language=language,
+                gpt_cond_latent=gpt_cond_latent,
+                speaker_embedding=speaker_embedding,
+                stream_chunk_size=int(self.config.get("streaming", {}).get("chunk_size", 20)),
+                enable_text_splitting=bool(synth_cfg.get("split_sentences", True)),
+                temperature=preset.temperature,
+                repetition_penalty=float(self.config.get("streaming", {}).get(
+                    "repetition_penalty", 7.0
+                )),
+            )
+            for chunk in chunks:
+                if hasattr(chunk, "detach"):
+                    audio = chunk.detach().float().squeeze().cpu().numpy()
+                else:
+                    audio = np.asarray(chunk, dtype=np.float32).squeeze()
+                audio = np.asarray(audio, dtype=np.float32)
+                if audio.ndim != 1:
+                    raise RuntimeError("XTTS stream yielded an unexpected audio shape")
+                if audio.size == 0:
+                    continue
+                if not np.isfinite(audio).all():
+                    raise RuntimeError("XTTS stream yielded non-finite audio samples")
+                yield audio
+
     def save_wav(self, result: SynthesisResult, output_path: str | Path) -> Path:
         """Write output to a caller-selected local WAV path."""
         import soundfile as sf
