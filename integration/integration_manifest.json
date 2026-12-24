@@ -1,0 +1,19 @@
+{
+  "project": "ElevenX",
+  "integration": "elevenx-integration-01",
+  "baseline_branch": "main",
+  "baseline_sha": "13b938e6acac76122529adc71b8541da7f506ae2",
+  "integration_branch": "elevenx/integration-01",
+  "integration_sha": null,
+  "source_branches": [],
+  "merged_branches": [],
+  "skipped_branches": [],
+  "rejected_branches": [],
+  "conflicted_branches": [],
+  "test_results": [],
+  "security_results": [],
+  "ci_results": [],
+  "merge_status": "pending",
+  "push_status": "not_pushed",
+  "note": "integration_sha remains null until a verified integration run records the resulting branch HEAD; do not invent a self-referential commit SHA."
+}
