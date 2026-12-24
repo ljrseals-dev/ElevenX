@@ -56,5 +56,8 @@ jobs:
           git fetch upstream --prune
           python scripts/elevenx_branch_inventory.py --remote upstream --base upstream/main
 
+      - name: Check shell syntax
+        run: bash -n scripts/combine_elevenx.sh scripts/elevenx_branch_inventory.sh scripts/elevenx_verify.sh
+
       - name: Compile Python sources and scripts
         run: python -m compileall -q src scripts
