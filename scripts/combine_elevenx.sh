@@ -9,8 +9,8 @@ REPO_SLUG="ljrseals-dev/ElevenX"
 TARGET="elevenx/integration-01"
 BASE_REF="origin/main"
 REMOTE="origin"
-DRY_RUN="\${DRY_RUN:-1}"
-PUSH="\${PUSH:-0}"
+DRY_RUN="${DRY_RUN:-1}"
+PUSH="${PUSH:-0}"
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || { echo "ERROR: run inside a Git repository" >&2; exit 2; }
 cd "$ROOT"
 
@@ -24,7 +24,7 @@ esac
 [[ ! -d "$(git rev-parse --git-path rebase-merge)" && ! -d "$(git rev-parse --git-path rebase-apply)" ]] || { echo "ERROR: unfinished rebase." >&2; exit 2; }
 
 git fetch --prune "$REMOTE"
-BASE_SHA="$(git rev-parse --verify "\${BASE_REF}^{commit}")"
+BASE_SHA="$(git rev-parse --verify "${BASE_REF}^{commit}")"
 
 if git show-ref --verify --quiet "refs/heads/$TARGET"; then
   git switch "$TARGET"
@@ -53,21 +53,27 @@ touch "$LEDGER"
 contains_line() { grep -Fqx -- "$1" "$2" 2>/dev/null; }
 is_skipped() {
   local item="$1" word
-  for word in \${SKIP:-}; do [[ "$word" == "$item" ]] && return 0; done
+  for word in ${SKIP:-}; do [[ "$word" == "$item" ]] && return 0; done
+  return 1
+}
+is_allowed() {
+  local item="$1" word
+  contains_line "$item" integration/BRANCH_ALLOWLIST.txt && return 0
+  for word in ${ALLOWLIST:-}; do [[ "$word" == "$item" ]] && return 0; done
   return 1
 }
 
 while IFS= read -r ref; do
-  name="\${ref#refs/remotes/$REMOTE/}"
+  name="${ref#refs/remotes/$REMOTE/}"
   [[ "$name" == "HEAD" || "$name" == "main" || "$name" == "$TARGET" ]] && continue
   if contains_line "$name" integration/BRANCH_DENYLIST.txt || is_skipped "$name"; then
     echo "SKIPPED $name (denylist/SKIP)"; continue
   fi
-  if ! contains_line "$name" integration/BRANCH_ALLOWLIST.txt; then
+  if ! is_allowed "$name"; then
     echo "HELD $name (not explicitly allowlisted)"; continue
   fi
 
-  PINNED_SHA="$(git rev-parse --verify "\${ref}^{commit}")"
+  PINNED_SHA="$(git rev-parse --verify "${ref}^{commit}")"
   CURRENT_REMOTE_SHA="$(git ls-remote "$REMOTE" "refs/heads/$name" | awk '{print $1}')"
   [[ "$CURRENT_REMOTE_SHA" == "$PINNED_SHA" ]] || { echo "ERROR: $name changed after inventory." >&2; exit 2; }
   git merge-base "$BASE_SHA" "$PINNED_SHA" >/dev/null 2>&1 || { echo "ERROR: unrelated history in $name." >&2; exit 2; }
@@ -83,11 +89,11 @@ while IFS= read -r ref; do
 done < <(git for-each-ref --format='%(refname)' "refs/remotes/$REMOTE" | sort)
 
 if [[ "$DRY_RUN" == "1" ]]; then echo "DRY RUN complete; no merges or pushes performed."; exit 0; fi
+bash scripts/elevenx_verify.sh
 git add integration
 if ! git diff --cached --quiet; then
-  git -c user.name="ElevenX Integration Bot" -c user.email="automation@users.noreply.github.com" commit -m "chore(integration): record branch merge ledger"
+  git -c user.name="ElevenX Integration Bot" -c user.email="automation@users.noreply.github.com" commit -m "chore(integration): record branch merge ledger and verification evidence"
 fi
-bash scripts/elevenx_verify.sh
 if [[ "$PUSH" == "1" ]]; then
   git push "$REMOTE" "HEAD:refs/heads/$TARGET"
   echo "PUSHED $TARGET. Open a pull request for human review; main is never merged by this script."
