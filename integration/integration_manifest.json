@@ -17,10 +17,11 @@
     {
       "branch": "codex/elevenx-finish-build",
       "sha": "28d8d17aaa54845f0a6493c3ac9f93943f698cbc",
-      "classification": "review_required",
+      "classification": "rejected_duplicate_package_layout",
       "ahead_of_main": 9,
       "behind_main": 68,
-      "decision": "held_for_review"
+      "decision": "exclude_from_merge",
+      "review_evidence": "PR #1 is closed unmerged. Its head 28d8d17aaa54845f0a6493c3ac9f93943f698cbc adds top-level elevenx/ while main packages only src/elevenx/; branch is 9 commits ahead and 97 behind main."
     },
     {
       "branch": "compat/python-3.8-contract",
@@ -293,7 +294,7 @@
     },
     {
       "branch": "codex/elevenx-finish-build",
-      "reason": "Divergent historical implementation and alternate package layout; requires architecture reconciliation."
+      "reason": "Confirmed duplicate package layout: branch adds top-level elevenx/ but main uses src/elevenx/ (pyproject.toml package-dir='src', package discovery where=['src']). PR #1 is closed unmerged; branch is 9 ahead / 97 behind main. Exclude wholesale; selectively port any still-needed server/audio behavior into canonical src/elevenx with tests."
     }
   ],
   "conflicted_branches": [],
