@@ -61,7 +61,7 @@ def test_stream_yields_chunks_without_collecting_full_waveform(tmp_path, monkeyp
     assert np.array_equal(first, np.array([0.1, 0.2], dtype=np.float32))
     assert calls["conditioning"] == {"audio_path": ["reference.wav"]}
     assert calls["stream"]["stream_chunk_size"] == 20
-    assert list(stream)[0].tolist() == [0.3]
+    assert np.allclose(list(stream)[0], np.array([0.3], dtype=np.float32))
 
 
 def test_stream_rejects_non_finite_model_chunk(tmp_path, monkeypatch):
